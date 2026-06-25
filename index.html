@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3차시 행렬의 곱셈 탐구 및 정리</title>
+  <style>
+    body {
+      font-family: "Noto Sans KR", Arial, sans-serif;
+      margin: 0;
+      background: #f6f7fb;
+      color: #222;
+      line-height: 1.6;
+    }
+    header {
+      background: #24324b;
+      color: white;
+      padding: 24px 36px;
+    }
+    main {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 18px 40px;
+    }
+    section {
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    h1, h2, h3 { margin-top: 0; }
+    .note {
+      background: #eef3ff;
+      border-left: 5px solid #5b78c7;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    .matrix-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      margin: 18px 0;
+    }
+    table.matrix {
+      border-collapse: collapse;
+      position: relative;
+      margin: 8px 12px;
+    }
+    table.matrix::before,
+    table.matrix::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      bottom: -6px;
+      width: 8px;
+      border-top: 3px solid #333;
+      border-bottom: 3px solid #333;
+    }
+    table.matrix::before {
+      left: -10px;
+      border-left: 3px solid #333;
+    }
+    table.matrix::after {
+      right: -10px;
+      border-right: 3px solid #333;
+    }
+    td {
+      min-width: 46px;
+      height: 42px;
+      text-align: center;
+      border: 1px solid #ddd;
+      font-size: 18px;
+      transition: 0.2s;
+    }
+    .row-highlight {
+      background: #ffe9a8 !important;
+      font-weight: bold;
+    }
+    .col-highlight {
+      background: #cfe7ff !important;
+      font-weight: bold;
+    }
+    .result-highlight {
+      background: #d9f5d0 !important;
+      font-weight: bold;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 4px;
+      cursor: pointer;
+      background: #24324b;
+      color: white;
+      font-size: 15px;
+    }
+    button.secondary { background: #6b7280; }
+    button.check { background: #2f855a; }
+    input {
+      padding: 8px;
+      border: 1px solid #bbb;
+      border-radius: 6px;
+      width: 90px;
+      font-size: 15px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      border: 1px solid #bbb;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    .question {
+      padding: 14px;
+      background: #fafafa;
+      border: 1px solid #e5e5e5;
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    .feedback {
+      font-weight: bold;
+      margin-left: 8px;
+    }
+    .correct { color: #1f7a3a; }
+    .wrong { color: #b42318; }
+    .expression {
+      font-size: 18px;
+      background: #f4f4f4;
+      padding: 12px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-top: 8px;
+    }
+    .small { font-size: 14px; color: #555; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>3차시 행렬의 곱셈 탐구 및 정리</h1>
+    <p>한 행과 한 열이 대응되는 과정을 시각적으로 확인하고, 행렬의 곱셈을 정리해 봅시다.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. 탐구: 한 행과 한 열은 어떻게 대응될까?</h2>
+      <p>다음 두 행렬의 곱 <strong>AB</strong>를 생각해 봅시다.</p>
+      <div class="matrix-wrap">
+        <div>
+          <h3>A</h3>
+          <table class="matrix" id="matrixA">
+            <tr><td>6</td><td>20</td></tr>
+            <tr><td>10</td><td>15</td></tr>
+          </table>
+          <p class="small">예: 학생별 이동 거리</p>
+        </div>
+        <div style="font-size:28px;">×</div>
+        <div>
+          <h3>B</h3>
+          <table class="matrix" id="matrixB">
+            <tr><td>208</td></tr>
+            <tr><td>150</td></tr>
+          </table>
+          <p class="small">예: 교통수단별 탄소 절감량</p>
+        </div>
+        <div style="font-size:28px;">=</div>
+        <div>
+          <h3>AB</h3>
+          <table class="matrix" id="matrixC">
+            <tr><td>?</td></tr>
+            <tr><td>?</td></tr>
+          </table>
+          <p class="small">예: 학생별 총 탄소 절감량</p>
+        </div>
+      </div>
+
+      <p>아래 버튼을 눌러 각 원소가 어떻게 만들어지는지 확인해 봅시다.</p>
+      <button onclick="showStep(0)">1행 × 1열</button>
+      <button onclick="showStep(1)">2행 × 1열</button>
+      <button class="secondary" onclick="resetHighlight()">초기화</button>
+
+      <div class="note" id="stepText">
+        버튼을 누르면 A의 한 행과 B의 한 열이 대응되는 과정이 표시됩니다.
+      </div>
+    </section>
+
+    <section>
+      <h2>2. OX 문제</h2>
+
+      <div class="question">
+        <p>1) 행렬의 곱셈은 항상 같은 위치의 원소끼리 곱하면 된다.</p>
+        <button onclick="checkOX(1, false)">O</button>
+        <button onclick="checkOX(1, true)">X</button>
+        <span id="ox1" class="feedback"></span>
+      </div>
+
+      <div class="question">
+        <p>2) (2×3) 행렬과 (3×1) 행렬은 곱할 수 있다.</p>
+        <button onclick="checkOX(2, true)">O</button>
+        <button onclick="checkOX(2, false)">X</button>
+        <span id="ox2" class="feedback"></span>
+      </div>
+
+      <div class="question">
+        <p>3) (2×3) 행렬과 (3×1) 행렬을 곱하면 결과는 (2×1) 행렬이다.</p>
+        <button onclick="checkOX(3, true)">O</button>
+        <button onclick="checkOX(3, false)">X</button>
+        <span id="ox3" class="feedback"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. 빈칸 채우기</h2>
+      <div class="question">
+        <p>행렬 A가 2×3 행렬이고, 행렬 B가 3×4 행렬이면 AB는 
+          <input id="blank1" placeholder="예: 가능"> 하고, 결과 행렬의 크기는 
+          <input id="blank2" placeholder="예: 2x4"> 이다.
+        </p>
+        <button class="check" onclick="checkBlank()">확인</button>
+        <span id="blankFeedback" class="feedback"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. 간단한 행렬 곱셈</h2>
+      <p>다음 행렬의 곱을 구해 봅시다.</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <tr><td>1</td><td>2</td></tr>
+          <tr><td>3</td><td>4</td></tr>
+        </table>
+        <div style="font-size:28px;">×</div>
+        <table class="matrix">
+          <tr><td>5</td></tr>
+          <tr><td>6</td></tr>
+        </table>
+        <div style="font-size:28px;">=</div>
+        <table class="matrix">
+          <tr><td><input id="m1" /></td></tr>
+          <tr><td><input id="m2" /></td></tr>
+        </table>
+      </div>
+      <button class="check" onclick="checkMatrix()">정답 확인</button>
+      <span id="matrixFeedback" class="feedback"></span>
+    </section>
+
+    <section>
+      <h2>5. 출구 티켓</h2>
+      <p>행렬의 곱셈에서 한 행과 한 열을 이용하여 계산하는 이유를 자신의 말로 설명해 봅시다.</p>
+      <textarea placeholder="예: 한 대상의 여러 정보와 다른 행렬의 관련 정보를 모두 연결하여 하나의 결과를 얻기 위해서..."></textarea>
+    </section>
+  </main>
+
+  <script>
+    function resetHighlight() {
+      document.querySelectorAll("td").forEach(td => {
+        td.classList.remove("row-highlight", "col-highlight", "result-highlight");
+      });
+      document.getElementById("stepText").innerHTML = "버튼을 누르면 A의 한 행과 B의 한 열이 대응되는 과정이 표시됩니다.";
+    }
+
+    function showStep(index) {
+      resetHighlight();
+      const A = document.getElementById("matrixA");
+      const B = document.getElementById("matrixB");
+      const C = document.getElementById("matrixC");
+
+      if (index === 0) {
+        A.rows[0].cells[0].classList.add("row-highlight");
+        A.rows[0].cells[1].classList.add("row-highlight");
+        B.rows[0].cells[0].classList.add("col-highlight");
+        B.rows[1].cells[0].classList.add("col-highlight");
+        C.rows[0].cells[0].classList.add("result-highlight");
+        C.rows[0].cells[0].textContent = "4248";
+        document.getElementById("stepText").innerHTML =
+          "<strong>1행 × 1열:</strong> 6×208 + 20×150 = 1248 + 3000 = <strong>4248</strong>";
+      } else {
+        A.rows[1].cells[0].classList.add("row-highlight");
+        A.rows[1].cells[1].classList.add("row-highlight");
+        B.rows[0].cells[0].classList.add("col-highlight");
+        B.rows[1].cells[0].classList.add("col-highlight");
+        C.rows[1].cells[0].classList.add("result-highlight");
+        C.rows[1].cells[0].textContent = "4330";
+        document.getElementById("stepText").innerHTML =
+          "<strong>2행 × 1열:</strong> 10×208 + 15×150 = 2080 + 2250 = <strong>4330</strong>";
+      }
+    }
+
+    function checkOX(num, isCorrect) {
+      const el = document.getElementById("ox" + num);
+      if (isCorrect) {
+        el.textContent = "정답입니다.";
+        el.className = "feedback correct";
+      } else {
+        el.textContent = "다시 생각해 봅시다.";
+        el.className = "feedback wrong";
+      }
+    }
+
+    function checkBlank() {
+      const b1 = document.getElementById("blank1").value.trim().replace(/\s/g, "");
+      const b2 = document.getElementById("blank2").value.trim().replace(/\s/g, "").toLowerCase();
+      const ok1 = ["가능", "가능하다", "곱할수있다"].includes(b1);
+      const ok2 = ["2x4", "2×4", "2*4"].includes(b2);
+      const el = document.getElementById("blankFeedback");
+      if (ok1 && ok2) {
+        el.textContent = "정답입니다.";
+        el.className = "feedback correct";
+      } else {
+        el.textContent = "앞 행렬의 열의 개수와 뒤 행렬의 행의 개수를 확인해 보세요.";
+        el.className = "feedback wrong";
+      }
+    }
+
+    function checkMatrix() {
+      const a = Number(document.getElementById("m1").value);
+      const b = Number(document.getElementById("m2").value);
+      const el = document.getElementById("matrixFeedback");
+      if (a === 17 && b === 39) {
+        el.textContent = "정답입니다.";
+        el.className = "feedback correct";
+      } else {
+        el.textContent = "1행×1열, 2행×1열을 다시 계산해 보세요.";
+        el.className = "feedback wrong";
+      }
+    }
+  </script>
+</body>
+</html>
